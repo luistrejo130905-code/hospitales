@@ -295,3 +295,45 @@ CREATE TRIGGER trg_descontar_medicamento
 AFTER INSERT ON public.tratamientos
 FOR EACH ROW
 EXECUTE FUNCTION public.fn_descontar_inventario();
+
+
+--pruebas
+-- Prueba 1 (Ixtapaluca): Insertar un paciente remoto
+INSERT INTO esquema_ixtapaluca.pacientes 
+(id_paciente, nombre, apellidos, fecha_nacimiento, sexo, telefono, direccion, tipo_sangre, fecha_registro)
+VALUES (999, 'Prueba', 'Trigger FDW', '1995-05-10', 'M', '5500009999', 'Ixtapaluca Centro', 'O+', CURRENT_DATE);
+
+--verificacion en Supabase (Ixtapaluca):
+SELECT * FROM public.auditoria_pacientes;
+
+-- Prueba 2 (Valle de Chalco): Cambiar estatus de una consulta remota
+UPDATE esquema_valle_chalco.consultas
+SET estatus = 'Completada'
+WHERE id_consulta = 1; -- Usa un ID que esté en 'Pendiente'
+
+--verificacion en Supabase (Valle de Chalco):
+SELECT * FROM public.historial_estatus_consultas;
+
+
+-- Prueba 3 (Amecameca): Revisar existencia, insertar tratamiento y volver a revisar
+SELECT id_medicamento, nombre_medicamento, existencia 
+FROM esquema_amecameca.medicamentos WHERE id_medicamento = 1;
+
+INSERT INTO esquema_amecameca.tratamientos
+(id_tratamiento, id_consulta, id_medicamento, dosis, frecuencia, duracion_dias, cantidad, indicaciones)
+VALUES (999, 1, 1, '500 mg', 'Cada 8 horas', 5, 2, 'Prueba descuento automático');
+
+SELECT id_medicamento, nombre_medicamento, existencia 
+FROM esquema_amecameca.medicamentos WHERE id_medicamento = 1;
+
+
+--verificacion supabase (Amecameca):
+-- 1. Confirmar que el tratamiento insertado desde hospital_central se registró
+SELECT * 
+FROM public.tratamientos 
+WHERE id_tratamiento = 999;
+
+-- 2. Confirmar que la existencia del medicamento bajó en 2 unidades
+SELECT id_medicamento, nombre_medicamento, existencia 
+FROM public.medicamentos 
+WHERE id_medicamento = 1;
