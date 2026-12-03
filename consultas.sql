@@ -339,7 +339,7 @@ WHERE id_tratamiento = 1051;
 -- 2. Confirmar que la existencia del medicamento bajó en 2 unidades
 SELECT id_medicamento, nombre_medicamento, existencia 
 FROM public.medicamentos 
-WHERE id_medicamento = 1;
+WHERE id_medicamento = 1001;
 
 GRANT INSERT, SELECT ON TABLE public.auditoria_pacientes TO tu_usuario_fdw;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO tu_usuario_fdw;
