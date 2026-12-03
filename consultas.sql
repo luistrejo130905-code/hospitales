@@ -311,27 +311,30 @@ UPDATE esquema_valle_chalco.consultas
 SET estatus = 'Completada'
 WHERE id_consulta = 1; -- Usa un ID que esté en 'Pendiente'
 
+
+UPDATE esquema_valle_chalco.consultas
+SET estatus = 'Pendiente'
+WHERE id_consulta = 2040; 
 --verificacion en Supabase (Valle de Chalco):
 SELECT * FROM public.historial_estatus_consultas;
 
 
 -- Prueba 3 (Amecameca): Revisar existencia, insertar tratamiento y volver a revisar
 SELECT id_medicamento, nombre_medicamento, existencia 
-FROM esquema_amecameca.medicamentos WHERE id_medicamento = 1;
+FROM esquema_amecameca.medicamentos WHERE id_medicamento = 1001;
 
 INSERT INTO esquema_amecameca.tratamientos
 (id_tratamiento, id_consulta, id_medicamento, dosis, frecuencia, duracion_dias, cantidad, indicaciones)
-VALUES (999, 1, 1, '500 mg', 'Cada 8 horas', 5, 2, 'Prueba descuento automático');
+VALUES (1051, 1, 1, '500 mg', 'Cada 8 horas', 5, 2, 'Prueba descuento automático');
 
 SELECT id_medicamento, nombre_medicamento, existencia 
-FROM esquema_amecameca.medicamentos WHERE id_medicamento = 1;
+FROM esquema_amecameca.medicamentos WHERE id_medicamento = 1001;
 
 
 --verificacion supabase (Amecameca):
 -- 1. Confirmar que el tratamiento insertado desde hospital_central se registró
-SELECT * 
-FROM public.tratamientos 
-WHERE id_tratamiento = 999;
+SELECT * FROM public.tratamientos 
+WHERE id_tratamiento = 1051;
 
 -- 2. Confirmar que la existencia del medicamento bajó en 2 unidades
 SELECT id_medicamento, nombre_medicamento, existencia 
