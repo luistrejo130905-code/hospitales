@@ -337,3 +337,20 @@ WHERE id_tratamiento = 999;
 SELECT id_medicamento, nombre_medicamento, existencia 
 FROM public.medicamentos 
 WHERE id_medicamento = 1;
+
+GRANT INSERT, SELECT ON TABLE public.auditoria_pacientes TO tu_usuario_fdw;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO tu_usuario_fdw;
+
+--permisos 
+
+-- IXTAPALUCA --
+GRANT ALL PRIVILEGES ON TABLE public.auditoria_pacientes TO fdw_ixtapaluca;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO fdw_ixtapaluca;
+
+--VALLE DE CHALCO --
+GRANT ALL PRIVILEGES ON TABLE public.historial_estatus_consultas TO fdw_chalco;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO fdw_chalco;
+
+--AMECAMECA --
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO fdw_amecameca;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO fdw_amecameca;
