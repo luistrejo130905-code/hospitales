@@ -1,55 +1,72 @@
-# Red Hospitalaria Distribuida (PostgreSQL + `postgres_fdw`)
+# Prácticas de Bases de Datos Distribuidas (PostgreSQL + `postgres_fdw` + Supabase)
 
-Este repositorio contiene los scripts SQL para implementar una arquitectura de base de datos distribuida que integra un nodo local (**Hospital Central Chalco**) con tres nodos remotos alojados en Supabase (**Hospital Ixtapaluca**, **Hospital Valle de Chalco** y **Hospital Amecameca**) mediante la extensión `postgres_fdw`.
+Este repositorio reúne las prácticas desarrolladas sobre bases de datos distribuidas utilizando **PostgreSQL**, la extensión **`postgres_fdw`** (Foreign Data Wrapper) y nodos remotos alojados en **Supabase**.
 
----
-
-## Estructura de archivos
-
-| Archivo | Entorno de ejecución | Descripción |
-| :--- | :--- | :--- |
-| `01_esquema_y_fdw_local.sql` | Nodo local (`Hospital Central Chalco`) | Crea las 6 tablas base del modelo hospitalario, habilita `postgres_fdw`, configura los 3 servidores remotos, mapea los usuarios, crea los esquemas locales e importa las tablas foráneas. |
-| `02_vistas_y_consultas.sql` | Nodo local (`Hospital Central Chalco`) | Define las 6 vistas globales (`*_global`) que unifican los datos de los cuatro hospitales con `UNION ALL` y contiene las 9 consultas federadas (conteos, promedios, cruces de médicos/especialidades, tratamientos y comparativas de medicamentos). |
-| `03_triggers_y_permisos_remotos.sql` | Nodos remotos (Supabase) | Contiene 3 secciones independientes (una para cada hospital remoto) con la creación del rol FDW, desactivación de RLS, permisos (`GRANT`) y triggers específicos de cada sede. |
-| `04_pruebas.sql` | Nodo local y Supabase | Incluye las pruebas de escritura remota (`INSERT` y `UPDATE` vía FDW) desde el nodo local y las consultas de verificación en cada proyecto de Supabase para confirmar que los triggers se ejecutaron correctamente. |
-
-> **Nota sobre `actividad_inventario_productos.sql`:** Este archivo corresponde a una práctica independiente de inventario distribuido (sucursales Chalco y Centro). Se separó del proyecto hospitalario y puede moverse a otro repositorio o carpeta de prácticas.
+Los archivos están organizados por práctica y entorno de ejecución para facilitar su revisión y prueba.
 
 ---
 
-## Detalle de cada documento
+## Resumen de archivos
 
-### 1. `01_esquema_y_fdw_local.sql`
-* **Tablas locales:** `pacientes`, `especialidades`, `medicamentos`, `medicos`, `consultas` y `tratamientos` con sus llaves primarias, foráneas y restricciones `CHECK`.
-* **Configuración FDW:** Registra `servidor_ixtapaluca`, `servidor_valle_chalco` y `servidor_amecameca`, crea los esquemas `esquema_ixtapaluca`, `esquema_valle_chalco` y `esquema_amecameca`, e importa las 6 tablas desde cada nodo remoto.
-
-### 2. `02_vistas_y_consultas.sql`
-* **Vistas globales:** `pacientes_global`, `medicos_global`, `especialidades_global`, `consultas_global`, `medicamentos_global` y `tratamientos_global`.
-* **Consultas federadas:** Reportes consolidados de la red hospitalaria (total de pacientes, médicos activos, costo promedio de consulta, medicamento más caro, recetas por consulta y comparativas de precios y existencias entre hospitales).
-
-### 3. `03_triggers_y_permisos_remotos.sql`
-Debe ejecutarse **por secciones**, aplicando únicamente el bloque correspondiente en el proyecto de Supabase de cada hospital:
-* **Sección A — Ixtapaluca:** Configura `fdw_ixtapaluca` y crea la tabla `auditoria_pacientes` junto con el trigger `trg_auditoria_pacientes` (`AFTER INSERT` en `pacientes`).
-* **Sección B — Valle de Chalco:** Configura `fdw_chalco` y crea la tabla `historial_estatus_consultas` junto con el trigger `trg_historial_estatus_consultas` (`AFTER UPDATE OF estatus` en `consultas`).
-* **Sección C — Amecameca:** Configura `fdw_amecameca` y crea el trigger `trg_descontar_medicamento` (`AFTER INSERT` en `tratamientos`) para validar stock y descontar automáticamente la existencia en `medicamentos`.
-
-### 4. `04_pruebas.sql`
-* **Prueba 1 (Ixtapaluca):** Inserta un paciente en `esquema_ixtapaluca.pacientes` y verifica el registro en `public.auditoria_pacientes`.
-* **Prueba 2 (Valle de Chalco):** Actualiza el estatus de una consulta en `esquema_valle_chalco.consultas` y verifica el cambio en `public.historial_estatus_consultas`.
-* **Prueba 3 (Amecameca):** Consulta la existencia de un medicamento, inserta un tratamiento en `esquema_amecameca.tratamientos` y confirma el descuento automático de inventario.
+| Archivo | Práctica / Proyecto | Entorno de ejecución | Función principal |
+| :--- | :--- | :--- | :--- |
+| `actividad_inventario_productos.sql` | Práctica de Inventario Distribuido | Nodo local y Supabase | Implementa un inventario distribuido entre dos sucursales (Chalco y Centro), integrando tablas locales y remotas con vistas y consultas analíticas. |
+| `01_esquema_y_fdw_local.sql` | Proyecto Red Hospitalaria | Nodo local (`Hospital Central Chalco`) | Crea las 6 tablas base del modelo hospitalario y configura la conexión `postgres_fdw` hacia los 3 hospitales remotos en Supabase. |
+| `02_vistas_y_consultas.sql` | Proyecto Red Hospitalaria | Nodo local (`Hospital Central Chalco`) | Crea las 6 vistas globales que unifican los 4 hospitales y ejecuta las 9 consultas federadas de la red. |
+| `03_triggers_y_permisos_remotos.sql` | Proyecto Red Hospitalaria | Nodos remotos (Supabase) | Configura roles, permisos (`GRANT`), desactivación de RLS y triggers específicos en cada hospital remoto. |
+| `04_pruebas.sql` | Proyecto Red Hospitalaria | Nodo local y Supabase | Contiene las pruebas de escritura remota (`INSERT` y `UPDATE` vía FDW) y las consultas de verificación en Supabase. |
 
 ---
 
-## Orden recomendado de ejecución
+## Descripción detallada de cada archivo
+
+### Práctica 1: Inventario Distribuido
+
+#### `actividad_inventario_productos.sql`
+Contiene el desarrollo completo de las actividades de inventario distribuido (18 y 20 de noviembre):
+* **Tabla y datos locales (Sucursal Chalco):** Crea `public.productos_locales` con restricciones de integridad (`CHECK`) e inserta el catálogo inicial local.
+* **Configuración remota (Sucursal Centro en Supabase):** Incluye el bloque comentado para insertar datos en `public.productos_remotos` y crear el rol `lector_fdw` con permisos de conexión y manipulación.
+* **Integración con `postgres_fdw`:** Habilita la extensión, crea el servidor remoto `supabase_inventario`, mapea el usuario local `postgres`, crea el esquema `nube` e importa la tabla remota `productos_remotos`.
+* **Vistas y consultas analíticas:** Crea la vista `inventario_general` (uniendo ambas sucursales con `UNION ALL`) y ejecuta consultas de negocio: total y valor de inventario por sucursal, productos con bajo stock (`< 10`), precio máximo por sucursal, comparativa de precios entre sucursales, existencias por categoría, ranking de precios con `RANK() OVER (PARTITION BY ...)` y la vista resumen `dashboard_inventario`.
+
+---
+
+### Práctica 2: Proyecto Red Hospitalaria Distribuida
+
+Integra un nodo central local (**Hospital Central Chalco**) con tres nodos remotos en Supabase (**Hospital Ixtapaluca**, **Hospital Valle de Chalco** y **Hospital Amecameca**).
+
+#### 1. `01_esquema_y_fdw_local.sql`
+* **Función:** Establece la estructura base y la conectividad distribuida en el nodo local.
+* **Contenido:**
+  * Crea las 6 tablas locales: `pacientes`, `especialidades`, `medicamentos`, `medicos`, `consultas` y `tratamientos`, con sus llaves primarias, foráneas y validaciones `CHECK`.
+  * Habilita `postgres_fdw`, registra los servidores remotos (`servidor_ixtapaluca`, `servidor_valle_chalco`, `servidor_amecameca`) y crea sus mapeos de usuario.
+  * Crea los esquemas locales `esquema_ixtapaluca`, `esquema_valle_chalco` y `esquema_amecameca` e importa las 6 tablas de cada nodo remoto.
+
+#### 2. `02_vistas_y_consultas.sql`
+* **Función:** Centraliza la consulta de información de toda la red hospitalaria desde el nodo local.
+* **Contenido:**
+  * Define las 6 vistas globales (`pacientes_global`, `medicos_global`, `especialidades_global`, `consultas_global`, `medicamentos_global` y `tratamientos_global`) uniendo los 4 hospitales mediante `UNION ALL`.
+  * Incluye 9 consultas federadas: total de pacientes en la red y por hospital, médicos activos por hospital, costo promedio de consulta, medicamento más caro, relación médico-especialidad-hospital, medicamentos prescritos por consulta y comparativas de precios y existencias entre hospitales.
+
+#### 3. `03_triggers_y_permisos_remotos.sql`
+* **Función:** Configura la seguridad y la lógica automática (triggers) directamente en cada proyecto de Supabase. Debe ejecutarse **por secciones**, aplicando únicamente el bloque correspondiente a cada sede:
+  * **Sección A (Hospital Ixtapaluca):** Crea el rol `fdw_ixtapaluca`, desactiva RLS, otorga permisos y crea la tabla `auditoria_pacientes` junto con el trigger `trg_auditoria_pacientes` (`AFTER INSERT` en `pacientes`) para registrar cada nuevo paciente.
+  * **Sección B (Hospital Valle de Chalco):** Crea el rol `fdw_chalco`, desactiva RLS, otorga permisos y crea la tabla `historial_estatus_consultas` junto con el trigger `trg_historial_estatus_consultas` (`AFTER UPDATE OF estatus` en `consultas`) para guardar los cambios de estatus.
+  * **Sección C (Hospital Amecameca):** Crea el rol `fdw_amecameca`, desactiva RLS, otorga permisos y crea el trigger `trg_descontar_medicamento` (`AFTER INSERT` en `tratamientos`) para validar existencias y descontar automáticamente el stock en `medicamentos`.
+
+#### 4. `04_pruebas.sql`
+* **Función:** Valida el funcionamiento de extremo a extremo de las operaciones remotas y los triggers.
+* **Contenido:**
+  * **Prueba 1 (Ixtapaluca):** Inserta un paciente desde el nodo local en `esquema_ixtapaluca.pacientes` y verifica su registro en `public.auditoria_pacientes` en Supabase.
+  * **Prueba 2 (Valle de Chalco):** Actualiza el estatus de una consulta desde el nodo local en `esquema_valle_chalco.consultas` y verifica el cambio en `public.historial_estatus_consultas`.
+  * **Prueba 3 (Amecameca):** Consulta el stock inicial de un medicamento, inserta un tratamiento en `esquema_amecameca.tratamientos` y confirma que la existencia se descontó automáticamente.
+
+---
+
+## Orden recomendado de ejecución (Proyecto Hospitales)
 
 1. Crear las 6 tablas base en cada uno de los 3 proyectos de Supabase.
 2. Ejecutar en cada proyecto de Supabase su sección correspondiente de `03_triggers_y_permisos_remotos.sql`.
 3. Ejecutar `01_esquema_y_fdw_local.sql` en el nodo local.
 4. Ejecutar `02_vistas_y_consultas.sql` en el nodo local.
-5. Ejecutar las sentencias de `04_pruebas.sql` respetando los comentarios de qué bloque va en el nodo local y cuál en Supabase.
-
----
-
-## Recomendación de seguridad
-
-Antes de publicar este repositorio de forma pública, reemplaza las contraseñas en texto plano dentro de `01_esquema_y_fdw_local.sql` y `03_triggers_y_permisos_remotos.sql` por marcadores de posición (por ejemplo, `'TU_PASSWORD_AQUI'`).
+5. Ejecutar las pruebas de `04_pruebas.sql` respetando los comentarios que indican qué sentencia va en local y cuál en Supabase.
