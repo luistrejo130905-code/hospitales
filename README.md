@@ -9,9 +9,9 @@ Los scripts están organizados por carpeta según cada práctica y separados por
 ```text
 hospitales/
 ├── README.md
-├── 01_practica_inventario/
+├── inventario/
 │   └── actividad_inventario_productos.sql
-└── 02_proyecto_red_hospitalaria/
+└── hospital/
     ├── 01_esquema_y_fdw_local.sql
     ├── 02_vistas_y_consultas.sql
     ├── 03_triggers_y_permisos_remotos.sql
@@ -22,17 +22,17 @@ hospitales/
 
 | Archivo | Práctica / Proyecto | Entorno de ejecución | Función principal |
 | :--- | :--- | :--- | :--- |
-| [`01_practica_inventario/actividad_inventario_productos.sql`](01_practica_inventario/actividad_inventario_productos.sql) | Práctica 1: Inventario Distribuido | Nodo local y Supabase | Implementa un inventario distribuido entre dos sucursales (Chalco y Centro), integrando tablas locales y remotas con vistas y consultas analíticas. |
-| [`02_proyecto_red_hospitalaria/01_esquema_y_fdw_local.sql`](02_proyecto_red_hospitalaria/01_esquema_y_fdw_local.sql) | Práctica 2: Red Hospitalaria | Nodo local (`Hospital Central Chalco`) | Crea las 6 tablas base del modelo hospitalario y configura la conexión `postgres_fdw` hacia los 3 hospitales remotos en Supabase. |
-| [`02_proyecto_red_hospitalaria/02_vistas_y_consultas.sql`](02_proyecto_red_hospitalaria/02_vistas_y_consultas.sql) | Práctica 2: Red Hospitalaria | Nodo local (`Hospital Central Chalco`) | Crea las 6 vistas globales que unifican los 4 hospitales y ejecuta las 9 consultas federadas de la red. |
-| [`02_proyecto_red_hospitalaria/03_triggers_y_permisos_remotos.sql`](02_proyecto_red_hospitalaria/03_triggers_y_permisos_remotos.sql) | Práctica 2: Red Hospitalaria | Nodos remotos (Supabase) | Configura roles, permisos (`GRANT`), desactivación de RLS y triggers específicos en cada hospital remoto. |
-| [`02_proyecto_red_hospitalaria/04_pruebas.sql`](02_proyecto_red_hospitalaria/04_pruebas.sql) | Práctica 2: Red Hospitalaria | Nodo local y Supabase | Contiene las pruebas de escritura remota (`INSERT` y `UPDATE` vía FDW) y las consultas de verificación en Supabase. |
+| [`inventario/actividad_inventario_productos.sql`](01_practica_inventario/actividad_inventario_productos.sql) | Práctica 1: Inventario Distribuido | Nodo local y Supabase | Implementa un inventario distribuido entre dos sucursales (Chalco y Centro), integrando tablas locales y remotas con vistas y consultas analíticas. |
+| [`hospital/01_esquema_y_fdw_local.sql`](02_proyecto_red_hospitalaria/01_esquema_y_fdw_local.sql) | Práctica 2: Red Hospitalaria | Nodo local (`Hospital Central Chalco`) | Crea las 6 tablas base del modelo hospitalario y configura la conexión `postgres_fdw` hacia los 3 hospitales remotos en Supabase. |
+| [`hospital/02_vistas_y_consultas.sql`](02_proyecto_red_hospitalaria/02_vistas_y_consultas.sql) | Práctica 2: Red Hospitalaria | Nodo local (`Hospital Central Chalco`) | Crea las 6 vistas globales que unifican los 4 hospitales y ejecuta las 9 consultas federadas de la red. |
+| [`hospital/03_triggers_y_permisos_remotos.sql`](02_proyecto_red_hospitalaria/03_triggers_y_permisos_remotos.sql) | Práctica 2: Red Hospitalaria | Nodos remotos (Supabase) | Configura roles, permisos (`GRANT`), desactivación de RLS y triggers específicos en cada hospital remoto. |
+| [`hospital/04_pruebas.sql`](02_proyecto_red_hospitalaria/04_pruebas.sql) | Práctica 2: Red Hospitalaria | Nodo local y Supabase | Contiene las pruebas de escritura remota (`INSERT` y `UPDATE` vía FDW) y las consultas de verificación en Supabase. |
 
 ---
 
 ## Descripción detallada de cada carpeta y archivo
 
-### 📁 `01_practica_inventario/`
+### 📁 `inventario/`
 
 #### `actividad_inventario_productos.sql`
 
@@ -45,7 +45,7 @@ Contiene el desarrollo completo de las actividades de inventario distribuido (18
 
 ---
 
-### 📁 `02_proyecto_red_hospitalaria/`
+### 📁 `hospital/`
 
 Integra un nodo central local (**Hospital Central Chalco**) con tres nodos remotos en Supabase (**Hospital Ixtapaluca**, **Hospital Valle de Chalco** y **Hospital Amecameca**).
 
